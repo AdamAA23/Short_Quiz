@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+        }
+
+        /* Audio Control Button */
+        .audio-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .audio-control:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .audio-control.muted {
+            background: #ccc;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .feedback-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .feedback-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .feedback-text span {
+            padding: 2px 0;
+            transition: all 0.2s;
+        }
+
+        .feedback-text span.highlighted {
+            background: #ffd93d;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .feedback-text span:hover {
+            background: #fff4d6;
+            border-radius: 4px;
+        }
+
+        .categories {
+            margin-bottom: 30px;
+        }
+
+        .categories-label {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .category-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .category-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .category-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .submit-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .result.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .result-details {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 18px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .completion-screen h2 {
+            font-size: 36px;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .final-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            padding: 18px 40px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="audio-control" id="audioToggle" title="Toggle Background Music">🔊</button>
+        
+        <div id="quizScreen">
+            <div class="header">
+                <h1>📝 Quiz</h1>
+                <p style="color: #666;">Identify the touchpoint and highlight key phrases</p>
+            </div>
+
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">Question</div>
+                    <div class="score-value">
+                        <span id="currentQuestion">1</span>/<span id="totalQuestions">5</span>
+                    </div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Score</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Accuracy</div>
+                    <div class="score-value" id="accuracy">0%</div>
+                </div>
+            </div>
+
+            <div class="feedback-card">
+                <div class="feedback-label">Customer Feedback</div>
+                <div class="feedback-text" id="feedbackText"></div>
+            </div>
+
+            <div class="categories">
+                <div class="categories-label">Select the Touchpoint/Category:</div>
+                <div class="category-grid" id="categoryGrid"></div>
+            </div>
+
+            <div id="resultContainer"></div>
+
+            <button class="submit-btn" id="submitBtn">Submit Answer</button>
+        </div>
+
+        <div id="completionScreen" class="completion-screen hidden">
+            <h2>🎉 Quiz Complete!</h2>
+            <div class="final-score" id="finalScore"></div>
+            <p style="color: #666; font-size: 18px; margin: 20px 0;">Great job on completing the challenge!</p>
+            <button class="restart-btn" onclick="location.reload()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Audio System
+        const AudioSystem = {
+            backgroundMusic: null,
+            celebrationMusic: null,
+            isMuted: false,
+            isPaused: false,
+
+            init() {
+                this.startBackgroundMusic();
+            },
+
+            // Background music using audio file
+            startBackgroundMusic() {
+                if (this.backgroundMusic) return;
+                
+                this.backgroundMusic = new Audio('roundandround.mp3');
+                this.backgroundMusic.loop = true;
+                this.backgroundMusic.volume = 0.3; // Adjust volume (0.0 to 1.0)
+                
+                if (!this.isMuted && !this.isPaused) {
+                    this.backgroundMusic.play().catch(e => console.log('Audio play failed:', e));
+                }
+            },
+
+            pauseBackgroundMusic() {
+                if (this.backgroundMusic) {
+                    this.backgroundMusic.pause();
+                }
+                this.isPaused = true;
+            },
+
+            resumeBackgroundMusic() {
+                if (this.backgroundMusic && !this.isMuted) {
+                    this.backgroundMusic.play().catch(e => console.log('Audio play failed:', e));
+                }
+                this.isPaused = false;
+            },
+
+            stopBackgroundMusic() {
+                if (this.backgroundMusic) {
+                    this.backgroundMusic.pause();
+                    this.backgroundMusic.currentTime = 0;
+                }
+                this.isPaused = false;
+            },
+
+            // Celebration music for completion screen
+            startCelebrationMusic() {
+                this.stopBackgroundMusic(); // Stop background music
+                
+                this.celebrationMusic = new Audio('celebration-music.mp3');
+                this.celebrationMusic.loop = true;
+                this.celebrationMusic.volume = 0.4; // Adjust volume (0.0 to 1.0)
+                
+                if (!this.isMuted) {
+                    this.celebrationMusic.play().catch(e => console.log('Audio play failed:', e));
+                }
+            },
+
+            stopCelebrationMusic() {
+                if (this.celebrationMusic) {
+                    this.celebrationMusic.pause();
+                    this.celebrationMusic.currentTime = 0;
+                    this.celebrationMusic = null;
+                }
+            },
+
+            // Success sound - upward arpeggio
+            playSuccess() {
+                if (this.isMuted) return;
+                this.pauseBackgroundMusic();
+                
+                const sound = new Audio('success-sound.mp3');
+                sound.volume = 0.5; // Adjust volume (0.0 to 1.0)
+                sound.play().catch(e => console.log('Audio play failed:', e));
+            },
+
+            // Partial success sound - neutral tones
+            playPartial() {
+                if (this.isMuted) return;
+                this.pauseBackgroundMusic();
+                
+                const sound = new Audio('partial-sound.mp3');
+                sound.volume = 0.5; // Adjust volume (0.0 to 1.0)
+                sound.play().catch(e => console.log('Audio play failed:', e));
+            },
+
+            // Error sound - descending notes
+            playError() {
+                if (this.isMuted) return;
+                this.pauseBackgroundMusic();
+                
+                const sound = new Audio('error-sound.mp3');
+                sound.volume = 0.5; // Adjust volume (0.0 to 1.0)
+                sound.play().catch(e => console.log('Audio play failed:', e));
+            },
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                return this.isMuted;
+            }
+        };
+
+        // Initialize audio on user interaction
+        let audioInitialized = false;
+        document.addEventListener('click', () => {
+            if (!audioInitialized) {
+                AudioSystem.init();
+                audioInitialized = true;
+            }
+        }, { once: true });
+
+        // Audio toggle button
+        document.getElementById('audioToggle').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!audioInitialized) {
+                AudioSystem.init();
+                audioInitialized = true;
+            }
+            const muted = AudioSystem.toggleMute();
+            e.target.textContent = muted ? '🔇' : '🔊';
+            e.target.classList.toggle('muted', muted);
+            
+            // Mute/unmute current playing audio
+            if (AudioSystem.backgroundMusic) {
+                AudioSystem.backgroundMusic.muted = muted;
+            }
+            if (AudioSystem.celebrationMusic) {
+                AudioSystem.celebrationMusic.muted = muted;
+            }
+        });
+
+        // Quiz Logic
+        const questions = [
+            {
+                feedback: "They mostly rushed to get everything done. They were disappointed that I had not finished my juice fast enough before takeoff. They left did not collect used items until the end of the flight. They were just friendly enough. It's probably too much to expect sincerity or warmth",
+                correctCategory: "Cabin Crew",
+                correctKeywords: ["rushed to get everything done"],
+                categories: ["Product Quality", "Cabin Crew", "Delivery", "Website", "Payment"]
+            },
+            {
+                feedback: "The checkout process was so confusing. I had to start over three times before I could complete my purchase.",
+                correctCategory: "Website",
+                correctKeywords: ["checkout process was so confusing"],
+                categories: ["Product Quality", "Customer Service", "Delivery", "Website", "Payment"]
+            },
+            {
+                feedback: "My package arrived damaged and the item inside was broken. Very disappointed with the packaging.",
+                correctCategory: "Delivery",
+                correctKeywords: ["package arrived damaged", "item inside was broken"],
+                categories: ["Product Quality", "Customer Service", "Delivery", "Website", "Payment"]
+            },
+            {
+                feedback: "The product quality is poor - it broke after just one week of normal use. Not worth the price at all.",
+                correctCategory: "Product Quality",
+                correctKeywords: ["broke after just one week", "product quality is poor"],
+                categories: ["Product Quality", "Customer Service", "Delivery", "Website", "Payment"]
+            },
+            {
+                feedback: "My credit card was charged twice for the same order and I still haven't received a refund after two weeks.",
+                correctCategory: "Payment",
+                correctKeywords: ["charged twice", "haven't received a refund"],
+                categories: ["Product Quality", "Customer Service", "Delivery", "Website", "Payment"]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedCategory = null;
+        let highlightedWords = [];
+        let words = [];
+
+        function initQuestion() {
+            const question = questions[currentQuestionIndex];
+            const feedbackText = document.getElementById('feedbackText');
+            
+            // Split feedback into words and create spans
+            words = question.feedback.split(' ');
+            feedbackText.innerHTML = words.map((word, index) => 
+                `<span data-index="${index}">${word}</span>`
+            ).join(' ');
+
+            // Add click handlers to words
+            document.querySelectorAll('.feedback-text span').forEach(span => {
+                span.addEventListener('click', toggleHighlight);
+            });
+
+            // Create category buttons
+            const categoryGrid = document.getElementById('categoryGrid');
+            categoryGrid.innerHTML = question.categories.map(cat => 
+                `<button class="category-btn" onclick="selectCategory('${cat}')">${cat}</button>`
+            ).join('');
+
+            // Update question counter
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+
+            // Reset selections
+            selectedCategory = null;
+            highlightedWords = [];
+            document.getElementById('resultContainer').innerHTML = '';
+            document.getElementById('submitBtn').style.display = 'block';
+        }
+
+        function toggleHighlight(e) {
+            const index = parseInt(e.target.dataset.index);
+            const span = e.target;
+            
+            if (span.classList.contains('highlighted')) {
+                span.classList.remove('highlighted');
+                highlightedWords = highlightedWords.filter(i => i !== index);
+            } else {
+                span.classList.add('highlighted');
+                highlightedWords.push(index);
+                highlightedWords.sort((a, b) => a - b);
+            }
+        }
+
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.textContent === category) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        function getHighlightedText() {
+            return highlightedWords.map(i => words[i]).join(' ');
+        }
+
+        function checkAnswer() {
+            const question = questions[currentQuestionIndex];
+            const highlightedText = getHighlightedText().toLowerCase();
+            
+            // Check category
+            const categoryCorrect = selectedCategory === question.correctCategory;
+            
+            // Check if highlighted text contains key keywords
+            const keywordsCorrect = question.correctKeywords.some(keyword => 
+                highlightedText.includes(keyword.toLowerCase()) || 
+                keyword.toLowerCase().includes(highlightedText)
+            );
+
+            return {
+                categoryCorrect,
+                keywordsCorrect,
+                bothCorrect: categoryCorrect && keywordsCorrect
+            };
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            if (!selectedCategory) {
+                alert('Please select a category!');
+                return;
+            }
+
+            if (highlightedWords.length === 0) {
+                alert('Please highlight the key phrase in the feedback!');
+                return;
+            }
+
+            const result = checkAnswer();
+            const question = questions[currentQuestionIndex];
+
+            let resultHTML = '';
+            
+            if (result.bothCorrect) {
+                score += 2;
+                AudioSystem.playSuccess(); // Play success sound
+                resultHTML = `
+                    <div class="result correct">
+                        <div class="result-title">✅ Perfect!</div>
+                        <div class="result-details">
+                            You correctly identified the category and highlighted the key phrase!<br>
+                            <strong>+2 points</strong>
+                        </div>
+                    </div>
+                `;
+            } else if (result.categoryCorrect || result.keywordsCorrect) {
+                score += 1;
+                AudioSystem.playPartial(); // Play partial success sound
+                resultHTML = `
+                    <div class="result incorrect">
+                        <div class="result-title">⚠️ Partially Correct</div>
+                        <div class="result-details">
+                            ${result.categoryCorrect ? '✅ Category correct!' : `❌ Category: Should be "${question.correctCategory}"`}<br>
+                            ${result.keywordsCorrect ? '✅ Keywords correct!' : `❌ Keywords: Should include "${question.correctKeywords[0]}"`}<br>
+                            <strong>+1 point</strong>
+                        </div>
+                    </div>
+                `;
+            } else {
+                AudioSystem.playError(); // Play error sound
+                resultHTML = `
+                    <div class="result incorrect">
+                        <div class="result-title">❌ Incorrect</div>
+                        <div class="result-details">
+                            Correct category: <strong>${question.correctCategory}</strong><br>
+                            Key phrase: <strong>${question.correctKeywords[0]}</strong><br>
+                            <strong>+0 points</strong>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultContainer').innerHTML = resultHTML;
+            document.getElementById('submitBtn').style.display = 'none';
+
+            // Update score display
+            document.getElementById('score').textContent = score;
+            const accuracy = Math.round((score / ((currentQuestionIndex + 1) * 2)) * 100);
+            document.getElementById('accuracy').textContent = accuracy + '%';
+
+            // Add next button or finish
+            if (currentQuestionIndex < questions.length - 1) {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'next-btn';
+                nextBtn.textContent = 'Next Question →';
+                nextBtn.onclick = () => {
+                    AudioSystem.resumeBackgroundMusic(); // Resume background music
+                    currentQuestionIndex++;
+                    initQuestion();
+                };
+                document.getElementById('resultContainer').appendChild(nextBtn);
+            } else {
+                const finishBtn = document.createElement('button');
+                finishBtn.className = 'next-btn';
+                finishBtn.textContent = 'See Results';
+                finishBtn.onclick = showCompletion;
+                document.getElementById('resultContainer').appendChild(finishBtn);
+            }
+        });
+
+        function showCompletion() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('completionScreen').classList.remove('hidden');
+            
+            const maxScore = questions.length * 2;
+            const percentage = Math.round((score / maxScore) * 100);
+            
+            document.getElementById('finalScore').textContent = `${score}/${maxScore} (${percentage}%)`;
+            
+            // Stop background music and start celebration music
+            AudioSystem.stopBackgroundMusic();
+            
+            if (percentage >= 70) {
+                // High score - play celebration music
+                AudioSystem.startCelebrationMusic();
+            } else if (percentage >= 40) {
+                // Medium score - play partial sound once
+                setTimeout(() => AudioSystem.playPartial(), 300);
+            } else {
+                // Low score - play error sound once
+                setTimeout(() => AudioSystem.playError(), 300);
+            }
+        }
+
+        // Initialize first question
+        initQuestion();
+    </script>
+</body>
+</html>
